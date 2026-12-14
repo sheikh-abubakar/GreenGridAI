@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-space: #050811;
+  --color-panel: #0b1120;
+  --color-high: #ef4444;
+  --color-medium: #f59e0b;
+  --color-low: #10b981;
+}
+
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(16 185 129 / 0.10), transparent),
+    radial-gradient(ellipse 60% 50% at 100% 100%, rgb(34 211 238 / 0.07), transparent),
+    var(--color-space);
+  background-attachment: fixed;
+  color: #e2e8f0;
+}
+
+button, [role="slider"] { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+
+@utility glass {
+  border: 1px solid rgb(148 163 184 / 0.14);
+  background: rgb(11 17 32 / 0.66);
+  backdrop-filter: blur(12px);
+  border-radius: 1rem;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(52 211 153 / 0.08);
+}
+
+.star { animation: twinkle 4s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.15; } }
+
+.high-halo { animation: pulse-glow 1.8s ease-in-out infinite; pointer-events: none; }
+@keyframes pulse-glow { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.55; } }
+
+.map-sweep { animation: sweep 7s linear infinite; }
+.scan-line { animation: sweep 1.8s ease-in-out infinite alternate; }
+@keyframes sweep { from { top: 0%; } to { top: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .star, .high-halo, .map-sweep, .scan-line { animation: none; }
+  .high-halo { opacity: 0.35; }
+}

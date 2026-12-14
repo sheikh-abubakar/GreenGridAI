@@ -1,0 +1,13 @@
+# CPU-only PyTorch wheels. For an NVIDIA GPU, swap this index and the "+cpu" suffixes for a CUDA build.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.15.0+cpu
+torchvision==0.29.2
+segmentation-models-pytorch==0.6.0
+# On Spaces, the Gradio version comes from sdk_version in README.md; keep the two the same.
+gradio==6.33.0
+fastapi==0.168.0
+uvicorn==0.56.0
+python-multipart==0.0.34
+pillow==13.0.0
+numpy==2.5.5
