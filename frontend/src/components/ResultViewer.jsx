@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
-const src = (b64) => `data:image/png;base64,${b64}`
+const jpeg = (b64) => `data:image/jpeg;base64,${b64}`
+const png = (b64) => `data:image/png;base64,${b64}`
 const clamp = (n) => Math.min(100, Math.max(0, n))
 
 function WipeSlider({ original, overlay }) {
@@ -33,9 +34,9 @@ function WipeSlider({ original, overlay }) {
       }}
       onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && track(event)}
     >
-      <img src={src(original)} alt="Original crop" draggable={false} className="block h-full w-full" />
+      <img src={jpeg(original)} alt="Original crop" draggable={false} className="block h-full w-full" />
       <img
-        src={src(overlay)}
+        src={jpeg(overlay)}
         alt="Vegetation overlay"
         draggable={false}
         className="absolute inset-0 h-full w-full"
@@ -57,9 +58,9 @@ function OpacityViewer({ original, mask }) {
   return (
     <div>
       <div className="relative aspect-square overflow-hidden rounded-xl">
-        <img src={src(original)} alt="Original crop" className="block h-full w-full" />
+        <img src={jpeg(original)} alt="Original crop" className="block h-full w-full" />
         <img
-          src={src(mask)}
+          src={png(mask)}
           alt="Canopy mask"
           className="absolute inset-0 h-full w-full"
           style={{ opacity: opacity / 100 }}

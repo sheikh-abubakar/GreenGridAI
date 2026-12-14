@@ -1,17 +1,22 @@
 import { motion } from 'framer-motion'
-import { Download, Info, Timer, TriangleAlert, Upload } from 'lucide-react'
+import { Download, Info, RefreshCw, Timer, TriangleAlert, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { predict } from '../api.js'
 import CountUp from '../components/CountUp.jsx'
 import PriorityBadge from '../components/PriorityBadge.jsx'
 import ResultViewer from '../components/ResultViewer.jsx'
+import { downloadAsPng, toModelInput } from '../lib/image.js'
 
 const MAX_BYTES = 25 * 1024 * 1024
-const MIN_SCAN_MS = 1200 // keeps the scan animation from flashing by
+const MIN_SCAN_MS = 600 // keeps the scan animation from flashing by
+const SLOW_AFTER_MS = 5000
+const TIMEOUT_MS = 45000
 
 export default function Scanner() {
   const [preview, setPreview] = useState(null)
   const [scanning, setScanning] = useState(false)
+  const [slow, setSlow] = useState(false)
+  const [retryFile, setRetryFile] = useState(null)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [dragging, setDragging] = useState(false)
@@ -23,6 +28,7 @@ export default function Scanner() {
 
   const scan = async (file) => {
     if (!file) return
+    setRetryFile(null)
     if (!['image/png', 'image/jpeg'].includes(file.type)) return setError('Please choose a PNG or JPG image.')
     if (file.size > MAX_BYTES) return setError('That image is larger than 25 MB.')
 
@@ -30,19 +36,40 @@ export default function Scanner() {
     const controller = new AbortController()
     requestRef.current = controller
     setError(null)
+    setRetryFile(null)
     setResult(null)
+    setSlow(false)
     setPreview(URL.createObjectURL(file))
     setScanning(true)
+
+    // A newer scan aborts this one too, so remember which abort was the timeout.
+    let timedOut = false
+    const slowTimer = setTimeout(() => !controller.signal.aborted && setSlow(true), SLOW_AFTER_MS)
+    const timeout = setTimeout(() => {
+      if (controller.signal.aborted) return
+      timedOut = true
+      controller.abort()
+    }, TIMEOUT_MS)
+
     try {
       const [data] = await Promise.all([
-        predict(file, controller.signal),
+        toModelInput(file).then((input) => predict(input, controller.signal)),
         new Promise((resolve) => setTimeout(resolve, MIN_SCAN_MS)),
       ])
       if (!controller.signal.aborted) setResult(data)
     } catch (err) {
-      if (!controller.signal.aborted) setError(err.message)
+      if (timedOut) {
+        setError(`No response after ${TIMEOUT_MS / 1000} seconds. The AI server may still be waking up.`)
+        setRetryFile(file)
+      } else if (!controller.signal.aborted) {
+        setError(err.message)
+        setRetryFile(file)
+      }
+    } finally {
+      clearTimeout(slowTimer)
+      clearTimeout(timeout)
+      if (requestRef.current === controller) setScanning(false)
     }
-    if (!controller.signal.aborted) setScanning(false)
   }
 
   const onDrop = (event) => {
@@ -93,6 +120,15 @@ export default function Scanner() {
       {error && (
         <p className="flex items-center gap-2 rounded-xl border border-high/40 bg-high/10 px-4 py-3 text-sm" role="alert">
           <TriangleAlert size={16} className="shrink-0 text-high" aria-hidden /> {error}
+          {retryFile && (
+            <button
+              type="button"
+              onClick={() => scan(retryFile)}
+              className="ml-auto flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 font-semibold text-emerald-950"
+            >
+              <RefreshCw size={14} aria-hidden /> Retry
+            </button>
+          )}
         </p>
       )}
 
@@ -105,7 +141,7 @@ export default function Scanner() {
             <div className="scan-line absolute inset-x-0 h-0.5 bg-emerald-300 shadow-[0_0_30px_12px_rgb(16_185_129/0.55)]" />
           </div>
           <p className="mt-3 animate-pulse text-center font-mono text-sm text-emerald-300">
-            Running U-Net ResNet34 v3 Inference...
+            {slow ? 'Waking up AI server & running inference...' : 'Running U-Net ResNet34 v3 Inference...'}
           </p>
         </div>
       )}
@@ -143,13 +179,15 @@ export default function Scanner() {
             <p className="mt-4 flex items-center gap-2 text-xs text-slate-400">
               <Timer size={13} aria-hidden /> Inference time: {result.inference_time_ms.toFixed(0)} ms
             </p>
-            <a
-              href={`data:image/png;base64,${result.overlay_image_b64}`}
-              download="greengridai-overlay.png"
-              className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"
+            <button
+              type="button"
+              onClick={() =>
+                downloadAsPng(result.overlay_image_b64, 'greengridai-overlay.png').catch((err) => setError(err.message))
+              }
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"
             >
               <Download size={16} aria-hidden /> Download Overlay PNG
-            </a>
+            </button>
           </div>
         </motion.div>
       )}

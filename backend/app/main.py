@@ -10,6 +10,7 @@ from typing import Literal
 import torch
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from PIL import Image, UnidentifiedImageError
 
 from .inference import MODEL_VERSION, GreeneryModel
@@ -63,6 +64,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 def _zones(request: Request) -> list[dict]:

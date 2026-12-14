@@ -1,12 +1,17 @@
 import { motion } from 'framer-motion'
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Starfield from './components/Starfield.jsx'
+import { wakeBackend } from './api.js'
+import { loadCityData } from './lib/cityData.js'
 import Landing from './views/Landing.jsx'
 
+const importAnalytics = () => import('./views/Analytics.jsx')
+const importScanner = () => import('./views/Scanner.jsx')
+
 const VIEWS = {
-  analytics: lazy(() => import('./views/Analytics.jsx')),
-  scanner: lazy(() => import('./views/Scanner.jsx')),
+  analytics: lazy(importAnalytics),
+  scanner: lazy(importScanner),
   insights: lazy(() => import('./views/Insights.jsx')),
 }
 
@@ -14,6 +19,14 @@ export default function App() {
   const [view, setView] = useState('orbit')
   // Tabs stay mounted once opened, so a scan result survives switching tabs.
   const [opened, setOpened] = useState([])
+
+  // While the globe is showing: fetch the data and code the tabs need, and wake the AI server.
+  useEffect(() => {
+    wakeBackend()
+    loadCityData().catch(() => {}) // the Analytics tab reports errors itself
+    importAnalytics().catch(() => {})
+    importScanner().catch(() => {})
+  }, [])
 
   const navigate = useCallback((next) => {
     setView(next)

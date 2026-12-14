@@ -16,6 +16,7 @@ MODEL_VERSION = "v3"
 INPUT_SIZE = 512
 EMERALD = (0, 220, 90)
 OVERLAY_ALPHA = 0.45
+JPEG_QUALITY = 88
 
 _MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 _STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
@@ -51,9 +52,9 @@ def preprocess(image: Image.Image) -> tuple[Image.Image, torch.Tensor]:
     return square, tensor
 
 
-def _png_b64(image: Image.Image) -> str:
+def _b64(image: Image.Image, fmt: str, **options) -> str:
     buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
+    image.save(buffer, format=fmt, optimize=True, **options)
     return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
@@ -98,7 +99,9 @@ class GreeneryModel:
             "priority": priority,
             "recommendation": RECOMMENDATIONS[priority],
             "inference_time_ms": round(elapsed_ms, 2),
-            "original_image_b64": _png_b64(square),
-            "overlay_image_b64": _png_b64(Image.fromarray(overlay.round().astype(np.uint8))),
-            "mask_image_b64": _png_b64(Image.fromarray(rgba)),
+            "original_image_b64": _b64(square, "JPEG", quality=JPEG_QUALITY),
+            "overlay_image_b64": _b64(
+                Image.fromarray(overlay.round().astype(np.uint8)), "JPEG", quality=JPEG_QUALITY
+            ),
+            "mask_image_b64": _b64(Image.fromarray(rgba), "PNG"),
         }

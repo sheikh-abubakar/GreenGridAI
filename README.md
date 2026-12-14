@@ -108,7 +108,7 @@ Base URL: `https://muhammad-abubakar-greengridai-api.hf.space`
 | `GET` | `/api/health` | Returns server status, compute device, and model load verification. |
 | `GET` | `/api/summary` | Returns aggregate KPIs across all `1,779` urban blocks. |
 | `GET` | `/api/zones` | Supports `?priority=High\|Medium\|Low` and `?sort=asc\|desc` filtering. |
-| `POST` | `/api/predict` | Accepts `multipart/form-data` image (`file`), runs `512×512` center-crop U-Net inference, and returns `green_pct`, `priority`, `recommendation`, `inference_time_ms`, and base64-encoded `original`, `overlay`, and transparent `mask` PNGs. |
+| `POST` | `/api/predict` | Accepts `multipart/form-data` image (`file`), runs `512×512` center-crop U-Net inference, and returns `green_pct`, `priority`, `recommendation`, `inference_time_ms`, and base64-encoded `original` and `overlay` JPEGs plus a transparent `mask` PNG. |
 
 ---
 

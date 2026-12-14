@@ -1,12 +1,12 @@
 import { motion } from 'framer-motion'
 import { Blocks, Leaf, RefreshCw, Sprout, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { getSummary, getZones } from '../api.js'
 import CountUp from '../components/CountUp.jsx'
 import PriorityChart from '../components/PriorityChart.jsx'
 import PriorityMap from '../components/PriorityMap.jsx'
 import ZoneInspector from '../components/ZoneInspector.jsx'
 import ZoneTable from '../components/ZoneTable.jsx'
+import { loadCityData } from '../lib/cityData.js'
 
 function Kpi({ icon: Icon, label, color, delay, children }) {
   return (
@@ -32,11 +32,13 @@ export default function Analytics({ active }) {
   const closeInspector = useCallback(() => setSelected(null), [])
 
   useEffect(() => {
-    const controller = new AbortController()
-    Promise.all([getSummary(controller.signal), getZones(controller.signal)])
-      .then(([summary, zones]) => setData({ summary, zones }))
-      .catch((err) => err.name !== 'AbortError' && setError(err.message))
-    return () => controller.abort()
+    let current = true
+    loadCityData()
+      .then((city) => current && setData(city))
+      .catch((err) => current && setError(err.message))
+    return () => {
+      current = false
+    }
   }, [attempt])
 
   if (error) {

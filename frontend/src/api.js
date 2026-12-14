@@ -16,9 +16,12 @@ async function request(path, options) {
   return response.json()
 }
 
-export const getSummary = (signal) => request('/api/summary', { signal })
+export const getZones = () => request('/api/zones')
 
-export const getZones = (signal) => request('/api/zones', { signal })
+/** Fire-and-forget: a sleeping Hugging Face Space starts booting on the first request. */
+export const wakeBackend = () => {
+  request('/api/health').catch(() => {})
+}
 
 export function predict(file, signal) {
   const body = new FormData()
