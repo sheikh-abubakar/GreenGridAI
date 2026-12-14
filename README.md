@@ -46,13 +46,21 @@ Featuring a cinematic **"Space-to-Earth" 3D WebGL Globe** interface, the platfor
 ## 📸 Visual Showcase
 
 <div align="center">
-  <img src="docs/assets/demo-globe.png" alt="GreenGridAI 3D Space-to-Earth Globe" width="98%" />
+  <!-- Agar GIF bana lein to .png ko .gif kar dein -->
+  <img src="docs/assets/demo-globe.gif" alt="GreenGridAI 3D Globe" width="380" />
+  <br/>
+  <sub><i>Interactive Space-to-Earth 3D Orbital Interface</i></sub>
   <br/><br/>
-  <img src="docs/assets/kozhikode_priority_map_v2.png" alt="Kozhikode 1,779-Block Plantation Priority Map" width="49%" />
-  <img src="docs/assets/top6_v2_inspection.png" alt="Top 6 High-Priority Blocks Inspection" width="49%" />
-  <br/><br/>
-  <img src="docs/assets/dark_trees_v1_vs_v2_recheck.png" alt="Model Iteration: v1 vs v2 Dark-Canopy Shadow Fix" width="98%" />
+  <img src="docs/assets/kozhikode_priority_map_v2.png" alt="Kozhikode 1,779-Block Plantation Priority Map" width="540" />
+  <br/>
+  <sub><i>Kozhikode City-Wide Plantation Priority Grid (1,779 Urban Blocks)</i></sub>
 </div>
+
+<br/>
+
+| Top 6 High-Priority Blocks (`v2`) | Error Analysis: `v1` vs `v2` Dark-Canopy Fix |
+| :---: | :---: |
+| <img src="docs/assets/top6_v2_inspection.png" alt="Top 6 High-Priority Blocks" width="360" /> | <img src="docs/assets/dark_trees_v1_vs_v2_recheck.png" alt="v1 vs v2 Dark-Canopy Fix" width="360" /> |
 
 ---
 
